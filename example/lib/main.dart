@@ -14,9 +14,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: DemoHome(),
-    );
+    return const MaterialApp(home: DemoHome());
   }
 }
 
@@ -63,10 +61,7 @@ Future<ThumbnailResult> genThumbnail(ThumbnailRequest r) async {
     final thumbnailFile = await VideoThumbnail.thumbnailFile(
       video: r.video,
       headers: r.attachHeaders
-          ? const {
-              'USERHEADER1': 'user defined header1',
-              'USERHEADER2': 'user defined header2',
-            }
+          ? const {'USERHEADER1': 'user defined header1', 'USERHEADER2': 'user defined header2'}
           : null,
       thumbnailPath: r.thumbnailPath,
       imageFormat: r.imageFormat,
@@ -83,10 +78,7 @@ Future<ThumbnailResult> genThumbnail(ThumbnailRequest r) async {
     bytes = await VideoThumbnail.thumbnailData(
       video: r.video,
       headers: r.attachHeaders
-          ? const {
-              'USERHEADER1': 'user defined header1',
-              'USERHEADER2': 'user defined header2',
-            }
+          ? const {'USERHEADER1': 'user defined header1', 'USERHEADER2': 'user defined header2'}
           : null,
       imageFormat: r.imageFormat,
       maxHeight: r.maxHeight,
@@ -100,29 +92,25 @@ Future<ThumbnailResult> genThumbnail(ThumbnailRequest r) async {
   debugPrint('image size: $imageDataSize');
 
   final image = Image.memory(bytes);
-  image.image.resolve(ImageConfiguration.empty).addListener(
-        ImageStreamListener(
-          (ImageInfo info, bool _) {
-            completer.complete(
-              ThumbnailResult(
-                image: image,
-                dataSize: imageDataSize,
-                height: info.image.height,
-                width: info.image.width,
-              ),
-            );
-          },
-          onError: completer.completeError,
-        ),
+  image.image
+      .resolve(ImageConfiguration.empty)
+      .addListener(
+        ImageStreamListener((ImageInfo info, bool _) {
+          completer.complete(
+            ThumbnailResult(
+              image: image,
+              dataSize: imageDataSize,
+              height: info.image.height,
+              width: info.image.width,
+            ),
+          );
+        }, onError: completer.completeError),
       );
   return completer.future;
 }
 
 class GenThumbnailImage extends StatefulWidget {
-  const GenThumbnailImage({
-    Key? key,
-    required this.thumbnailRequest,
-  }) : super(key: key);
+  const GenThumbnailImage({Key? key, required this.thumbnailRequest}) : super(key: key);
   final ThumbnailRequest thumbnailRequest;
 
   @override
@@ -163,9 +151,7 @@ class _GenThumbnailImageState extends State<GenThumbnailImage> {
           return Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Text(
-                'Generating the thumbnail for: ${widget.thumbnailRequest.video}...',
-              ),
+              Text('Generating the thumbnail for: ${widget.thumbnailRequest.video}...'),
               const SizedBox(height: 10),
               const CircularProgressIndicator(),
             ],
@@ -186,8 +172,7 @@ class DemoHome extends StatefulWidget {
 class _DemoHomeState extends State<DemoHome> {
   final _editNode = FocusNode();
   final _video = TextEditingController(
-    text:
-        'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
+    text: 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
   );
   ImageFormat _format = ImageFormat.JPEG;
   int _quality = 50;
@@ -224,9 +209,7 @@ class _DemoHomeState extends State<DemoHome> {
       ),
       Center(
         child: (_sizeH == 0)
-            ? const Text(
-                "Original of the video's height or scaled by the source aspect ratio",
-              )
+            ? const Text("Original of the video's height or scaled by the source aspect ratio")
             : Text('Max height: $_sizeH(px)'),
       ),
       Slider(
@@ -241,9 +224,7 @@ class _DemoHomeState extends State<DemoHome> {
       ),
       Center(
         child: (_sizeW == 0)
-            ? const Text(
-                "Original of the video's width or scaled by source aspect ratio",
-              )
+            ? const Text("Original of the video's width or scaled by source aspect ratio")
             : Text('Max width: $_sizeW(px)'),
       ),
       Slider(
@@ -335,45 +316,39 @@ class _DemoHomeState extends State<DemoHome> {
             ],
           ),
         ),
-      )
+      ),
     ];
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Thumbnail Plugin example'),
-      ),
-      body: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(2, 10, 2, 8),
-            child: TextField(
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                filled: true,
-                isDense: true,
-                labelText: 'Video URI',
+      appBar: AppBar(title: const Text('Thumbnail Plugin example')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 150),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 10, 2, 8),
+              child: TextField(
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  filled: true,
+                  isDense: true,
+                  labelText: 'Video URI',
+                ),
+                maxLines: null,
+                controller: _video,
+                focusNode: _editNode,
+                keyboardType: TextInputType.url,
+                textInputAction: TextInputAction.done,
+                onEditingComplete: _editNode.unfocus,
               ),
-              maxLines: null,
-              controller: _video,
-              focusNode: _editNode,
-              keyboardType: TextInputType.url,
-              textInputAction: TextInputAction.done,
-              onEditingComplete: _editNode.unfocus,
             ),
-          ),
-          for (var i in settings) i,
-          Expanded(
-            child: Container(
+            for (var i in settings) i,
+            Container(
               color: Colors.grey[300],
-              child: ListView(
-                shrinkWrap: true,
-                children: <Widget>[
-                  if (_futureImage != null) _futureImage! else const SizedBox(),
-                ],
-              ),
+              child: (_futureImage != null) ? _futureImage! : const SizedBox(),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       floatingActionButton: Row(
         mainAxisAlignment: MainAxisAlignment.end,
@@ -381,8 +356,7 @@ class _DemoHomeState extends State<DemoHome> {
         children: <Widget>[
           FloatingActionButton(
             onPressed: () async {
-              final video =
-                  await ImagePicker().pickVideo(source: ImageSource.camera);
+              final video = await ImagePicker().pickVideo(source: ImageSource.camera);
               setState(() {
                 _video.text = video?.path ?? '';
               });
@@ -390,13 +364,10 @@ class _DemoHomeState extends State<DemoHome> {
             tooltip: 'Capture a video',
             child: const Icon(Icons.videocam),
           ),
-          const SizedBox(
-            width: 5,
-          ),
+          const SizedBox(width: 5),
           FloatingActionButton(
             onPressed: () async {
-              final video =
-                  await ImagePicker().pickVideo(source: ImageSource.gallery);
+              final video = await ImagePicker().pickVideo(source: ImageSource.gallery);
               setState(() {
                 _video.text = video?.path ?? '';
               });
@@ -404,9 +375,7 @@ class _DemoHomeState extends State<DemoHome> {
             tooltip: 'Pick a video',
             child: const Icon(Icons.local_movies),
           ),
-          const SizedBox(
-            width: 20,
-          ),
+          const SizedBox(width: 20),
           FloatingActionButton(
             tooltip: 'Generate a data of thumbnail',
             onPressed: () async {
@@ -427,9 +396,7 @@ class _DemoHomeState extends State<DemoHome> {
             },
             child: const Text('Data'),
           ),
-          const SizedBox(
-            width: 5,
-          ),
+          const SizedBox(width: 5),
           FloatingActionButton(
             tooltip: 'Generate a file of thumbnail',
             onPressed: () async {
